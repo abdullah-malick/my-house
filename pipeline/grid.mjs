@@ -1,0 +1,2 @@
+// node pipeline/grid.mjs cols name ... -> work/shots/grid.jpg
+import sharp from 'sharp'; const [c, ...n] = process.argv.slice(2), C = +c, w = 1920 / C | 0, h = w * 9 / 16 | 0; await sharp({ create: { width: w * C, height: h * Math.ceil(n.length / C), channels: 3, background: '#000' } }).composite(await Promise.all(n.map(async (a, i) => ({ input: await sharp(`work/shots/${a}.jpg`).resize(w, h).toBuffer(), left: i % C * w, top: (i / C | 0) * h })))).jpeg({ quality: 88 }).toFile('work/shots/grid.jpg');

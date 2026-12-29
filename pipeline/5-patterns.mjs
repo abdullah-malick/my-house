@@ -1,0 +1,5 @@
+// Renders the architect's own patterns (tiles, stone, rugs, cane) at 1024 so they can sit beside the scans.
+import fs from 'fs'; import { serve, launch } from './lib.mjs'; const S = 1024; fs.mkdirSync('work/pat', { recursive: true });
+fs.writeFileSync('work/model/kit.js', fs.readFileSync('work/model/kit.js', 'utf8').replace(/^function bake\(\[/m, 'export function bake(['));
+const s = await serve('.'), b = await launch(); try { const p = await b.newPage(); p.on('pageerror', e => console.log(e.message)); p.on('console', m => m.type() === 'error' && console.log(m.text())); await p.route('**/three.module*', r => r.continue()); await p.goto(s.url + '/pipeline/5-patterns.html'); await p.waitForFunction(() => window.run, null, { timeout: 20000 });
+  for (const k of ['floortile', 'terrace', 'verde', 'top', 'cane', 'rug2', 'rug3', 'blue', 'rust', 'floorwood', 'ground', 'pave', 'gravel']) { const o = await p.evaluate(([k, S]) => run(k, S), [k, S]); for (const n in o) fs.writeFileSync(`work/pat/${k}_${n}.rgba`, Buffer.from(o[n], 'base64')); } console.log('patterns ok'); } finally { await b.close(); s.close(); }

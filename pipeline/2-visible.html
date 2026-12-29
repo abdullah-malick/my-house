@@ -1,0 +1,18 @@
+<script type="module">
+import * as T from '/node_modules/three/build/three.module.js';
+window.run = async (V, sun) => {
+ const M = await (await fetch('/work/partsr.json')).json(), pos = new Float32Array(await (await fetch('/work/posr.bin')).arrayBuffer()), zone = new Uint8Array(await (await fetch('/work/zone0.bin')).arrayBuffer()), t0 = performance.now(), NT = M.verts / 3;
+ const r = new T.WebGLRenderer({ powerPreference: 'high-performance' }), S = 1024, gl = r.getContext(), MOVE = /^(o\d+_\d|kdoor[LR]|curtain\d|swing)$/, PASS = new Set(M.fx.map((f, i) => M.sw[f.sw].block ? 'f' + i : 0));
+ const idx = [], idm = []; for (const p of M.parts) { if (M.spec[p.mat].glass || p.tag === 'i0') continue; const l = MOVE.test(p.tag) || PASS.has(p.tag) ? idm : idx; for (let i = p.start; i < p.start + p.count; i++) l.push(i); }
+ const g = new T.BufferGeometry(), pa = new T.BufferAttribute(pos, 3); g.setAttribute('position', pa); const id = new Uint32Array(M.verts); for (let i = 0; i < id.length; i++) id[i] = Math.floor(i / 3) + 1; const ia = new T.Uint32BufferAttribute(id, 1); ia.gpuType = T.IntType; g.setAttribute('id', ia); g.setIndex(new T.BufferAttribute(new Uint32Array(idx), 1));
+ const m = new T.ShaderMaterial({ glslVersion: T.GLSL3, side: T.DoubleSide, vertexShader: 'in uint id;flat out uint v;void main(){v=id;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'flat in uint v;out vec4 c;void main(){c=vec4(float(v&255u),float((v>>8)&255u),float((v>>16)&255u),255.)/255.;}' });
+ const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; const sc = new T.Scene(); sc.add(mesh); const rt = new T.WebGLRenderTarget(S, S), cam = new T.PerspectiveCamera(91, 1, .15, 1500), buf = new Uint8Array(S * S * 4), u = new Uint32Array(buf.buffer), seen = new Uint8Array(NT + 1), NZ = 40, pvs = Array.from({ length: NZ }, () => new Float64Array(NZ));
+ const D = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]; r.setRenderTarget(rt); r.setClearColor(0, 0); const zn = new Uint8Array(NT + 1); zn.set(zone, 1);
+ for (const v of V) { const row = pvs[v[3]], pix = new Uint32Array(NZ); for (const d of D) { cam.position.set(v[0], v[1], v[2]); cam.up.set(0, Math.abs(d[1]) ? 0 : 1, Math.abs(d[1]) ? 1 : 0); cam.lookAt(v[0] + d[0], v[1] + d[1], v[2] + d[2]); r.render(sc, cam); r.readRenderTargetPixels(rt, 0, 0, S, S, buf); for (let i = 0; i < u.length; i++) { const q = u[i] & 0xffffff; seen[q] = 1; pix[zn[q]]++; } } for (let z = 0; z < NZ; z++) row[z] = Math.max(row[z], pix[z]); }
+ const t1 = performance.now(); // what the sun hits first: hidden pieces in this list still have to cast shadows
+ const lit = new Uint8Array(NT + 1), oc = new T.OrthographicCamera(-1, 1, 1, -1, 1, 400), s = new T.Vector3(...sun), B = 2048, rt2 = new T.WebGLRenderTarget(B, B), b2 = new Uint8Array(B * B * 4), u2 = new Uint32Array(b2.buffer), n = 5, H = 62; r.setRenderTarget(rt2);
+ for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const w = H * 2 / n; oc.left = -H + i * w; oc.right = oc.left + w; oc.bottom = -H + j * w; oc.top = oc.bottom + w; oc.updateProjectionMatrix(); const c = new T.Vector3(17, 12, 42); oc.position.copy(c).addScaledVector(s, 200); oc.lookAt(c); r.render(sc, oc); r.readRenderTargetPixels(rt2, 0, 0, B, B, b2); for (let k = 0; k < u2.length; k++) lit[u2[k] & 0xffffff] = 1; }
+ const b64 = q => { let o = ''; for (let i = 0; i < q.length; i += 8192) o += String.fromCharCode(...q.subarray(i, i + 8192)); return btoa(o); }; let c = 0; for (let i = 1; i <= NT; i++) c += seen[i];
+ return { views: V.length, seen: c, s: [(t1 - t0) / 1000, (performance.now() - t1) / 1000], err: gl.getError(), pvs: pvs.map(p => [...p]), a: b64(seen.subarray(1)), b: b64(lit.subarray(1)) };
+};
+</script>

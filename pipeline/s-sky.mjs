@@ -1,0 +1,2 @@
+// work/sky8_*.rgb (from s-sky.py) -> public/assets/sky_*.webp
+import sharp from 'sharp'; import fs from 'fs'; for (const [k, w, h, q] of [['day', 8192, 2304, 90], ['dusk', 4096, 1152, 92]]) { const i = await sharp(fs.readFileSync(`work/sky8_${k}.rgb`), { raw: { width: w, height: h, channels: 3 } }).webp({ quality: q, smartSubsample: true, effort: 6 }).toFile(`public/assets/sky_${k}.webp`); console.log(k, i.size); }

@@ -1,0 +1,8 @@
+node_modules
+dist
+work
+.impeccable
+.vercel
+.DS_Store
+*.log
+.env*

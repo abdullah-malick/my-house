@@ -1,0 +1,4 @@
+<script type="module">
+import * as K from '/work/model/kit.js';
+window.run = async (k, size) => { const T = K.T, r = window.R ??= new T.WebGLRenderer(); K.init(r); const t = [...K.SPEC[k].t]; t[8] = size; const b = K.bake(t), o = {}; for (const n of ['map', 'normalMap', 'roughnessMap']) { const px = new Uint8Array(size * size * 4), tex = b[n]; const s = new T.Scene(), rt = new T.WebGLRenderTarget(size, size, { depthBuffer: false }); K.blit(new T.ShaderMaterial({ vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,1.);}', uniforms: { t: { value: Object.assign(tex, {}) } }, depthTest: false }), rt); r.readRenderTargetPixels(rt, 0, 0, size, size, px); let q = ''; for (let i = 0; i < px.length; i += 8192) q += String.fromCharCode(...px.subarray(i, i + 8192)); o[n] = btoa(q); rt.dispose(); tex.dispose(); } return o; };
+</script>

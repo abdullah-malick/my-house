@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>House in 3D</title>
+<meta name="claude:search" content="An interactive 3D model of a two storey house on a 35 by 90 ft plot, like a realistic dollhouse. Turn it with a Blender style gizmo, zoom with a slider, slice through it, step inside any room, show where the AC units and pipes go, and switch between the architect's layout and the owner's changes. Warm plaster and timber under a soft sky, dark green controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:rgba(17,42,41,.94);--mid:#234a47;--ink:#f6efe2;--soft:#b9cac0;--hot:#e39263;--on:#1d120a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#cfd4d3;color:var(--ink);font:16px/1.4 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#stage.pan{cursor:move}#stage.busy{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+button,select{font:600 15px/1.1 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--mid);border:0;border-radius:7px;min-height:42px;padding:0 13px;cursor:pointer}
+select{font-size:16px;padding:0 9px}
+button:hover{background:#2f5d59}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--hot);color:var(--on)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+input[type=range]{accent-color:var(--hot);height:34px;margin:0;flex:1}
+#wait{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#17403e;z-index:9}
+#wait i{display:block;width:240px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--hot) var(--p,0%),#2b5754 0)}
+</style></head><body>
+<main id="stage"><p id="wait"><span>Building the house</span><i></i></p></main>
+
+<style>
+#panel{position:absolute;left:12px;top:12px;bottom:12px;width:274px;background:var(--deep);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;z-index:4}
+h1{font-size:20px;line-height:1.1;margin:0;display:flex;justify-content:space-between;align-items:center}
+h1 button{min-height:32px;font-size:13px;padding:0 10px}
+h2{font-size:14px;margin:0 0 6px;color:var(--soft);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#panel .two button{padding:0 5px}#ver button{min-height:46px}
+#cutrow{display:flex;gap:8px;align-items:center}#cutrow output,.sl output{flex:none;width:58px;text-align:right;font-size:14px;color:var(--soft)}
+#axis{width:100%;margin-bottom:2px}
+.sl{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600}
+#rooms{flex:1;min-height:90px;display:flex;flex-direction:column}
+#list{overflow-y:auto;border-radius:7px;background:rgba(0,0,0,.18);flex:1;scrollbar-width:thin;scrollbar-color:#47716c transparent}
+#list b{display:block;padding:9px 11px 4px;font-size:13px;color:var(--soft)}
+#list button{display:block;width:100%;text-align:left;background:none;border-radius:0;min-height:34px;font-weight:400;font-size:15px}
+#list button:hover{background:var(--mid)}#list button[aria-selected=true]{background:var(--hot);font-weight:600}
+</style>
+<aside id="panel" aria-label="Controls">
+<h1>House in 3D <button id="hide" title="Hide this panel (H)">Hide</button></h1>
+<div id="ver" class="two" role="group" aria-label="Version"><button id="vplan" aria-pressed="false">As in the plan</button><button id="vmark" aria-pressed="true">My changes</button><button id="vt5" aria-pressed="false">My changes, 5 ft terrace</button></div>
+<div id="views" class="two"><button data-v="side" aria-pressed="true">Both floors</button><button data-v="whole" aria-pressed="false">Whole house</button><button data-v="gf" aria-pressed="false">Ground floor</button><button data-v="ff" aria-pressed="false">First floor</button><button data-v="lift" aria-pressed="false">Lifted apart</button><button id="walk" aria-pressed="false">Step inside</button></div>
+<div id="cutbox"><select id="axis" aria-label="Type of cut"><option value="h">Cut: wall height</option><option value="z">Cut: slice from front</option><option value="x">Cut: slice from right</option></select><div id="cutrow"><input id="cut" type="range" min="0" max="100" value="0" aria-label="Cut position"><output id="cutv" for="cut"></output></div></div>
+<div id="rooms"><h2>Rooms</h2><div id="list"></div><select id="room" aria-label="Go to a room"></select></div>
+<div id="shows" class="two"><button id="names" aria-pressed="true">Room names</button><button id="sizes" aria-pressed="false">Sizes</button><button id="gate" aria-pressed="true">Front wall</button><button id="lux" aria-pressed="false">Daylight</button><button id="lamps" aria-pressed="false">Lights on</button><button id="hvac" aria-pressed="false">HVAC</button><select id="sea" aria-label="Season"><option value="0">Summer</option><option value="1">Spring</option><option value="2">Winter</option></select></div>
+<div class="sl" id="sunrow"><label for="hr">Sun</label><input id="hr" type="range" min="8" max="17" step="0.25" value="13.5"><output id="hrv" for="hr"></output></div>
+<div class="sl" id="foldrow"><label for="fold">Jali</label><input id="fold" type="range" min="0" max="100" value="35"><output id="foldv" for="fold"></output></div>
+</aside>
+
+<style>
+#rail{position:absolute;right:12px;top:12px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;width:112px}
+#giz{width:112px;height:112px;cursor:grab;touch-action:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+#giz text{font:700 11px "Hanken Grotesk",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#giz g{cursor:pointer}
+.stack{background:var(--deep);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;width:56px}
+.stack button{width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:none}
+.stack button:hover{background:var(--mid)}.stack button[aria-pressed=true]{background:var(--hot)}
+.stack svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#zoom{writing-mode:vertical-lr;direction:rtl;width:34px;height:clamp(70px,17vh,150px);flex:none}
+#pad{display:grid;grid-template-columns:repeat(3,36px);gap:2px;background:var(--deep);border-radius:12px;padding:6px}
+#pad button{min-height:36px;padding:0;width:36px;display:grid;place-items:center;background:none}#pad button:hover{background:var(--mid)}#pad svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#vt5{grid-column:1/-1}#sea{grid-column:1/-1}@media(min-width:761px){#shows{grid-template-columns:1fr 1fr 1fr}#panel #shows button{padding:0 3px;font-size:13px;min-height:38px}#shows select{min-height:38px}}#sunrow output{width:66px}.lx{position:absolute;left:0;top:0;border-radius:5px;white-space:nowrap;font:600 13px/1 "Hanken Grotesk",system-ui,sans-serif;color:#fff;background:#2c3a5c;padding:6px 8px;pointer-events:none}.lx[data-c="1"]{background:#6b5a3a}.lx[data-c="2"]{background:#e2a83e;color:#22180a}.lx[data-c="3"]{background:#ffe08a;color:#22180a}.lx[hidden]{display:none}
+#cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(620px,calc(100% - 28px));background:var(--deep);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:3;font-size:16px}
+body:not(.bare) #cap{left:calc(50% + 80px);max-width:min(620px,calc(100% - 450px))}
+#cap p{margin:0;color:var(--soft)}#cap b{color:var(--ink)}#cap button{flex:none}
+#show{position:absolute;left:12px;top:12px;z-index:4;background:var(--deep)}
+.lab,.size{position:absolute;left:0;top:0;border-radius:5px;white-space:nowrap;will-change:transform;min-height:0}
+.lab{font:600 15px/1 "Hanken Grotesk",system-ui,sans-serif;color:#fff;background:rgba(17,42,41,.86);padding:5px 7px}
+.lab:hover{background:var(--hot);color:var(--on)}
+.ac{position:absolute;left:0;top:0;border-radius:5px;white-space:nowrap;font:600 13px/1 "Hanken Grotesk",system-ui,sans-serif;color:#fff;background:#174d6b;padding:5px 7px;pointer-events:none}
+.size{font:600 13px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--on);background:#fbe7cf;padding:5px 7px;pointer-events:none}
+.bare #panel,body:not(.bare) #show,.clean #rail,.clean #cap,.clean #show{display:none}
+#room{display:none}
+@media(max-height:760px){#panel{gap:8px;padding:10px}#panel button,#panel select{min-height:36px}#ver button{min-height:40px}#list button{min-height:30px}}
+@media(min-width:761px) and (max-height:760px){#ver{grid-template-columns:1fr 1fr 1.5fr}#ver button{padding:0 3px;font-size:13px;line-height:1.15}#vt5{grid-column:auto}#rooms h2{display:none}#panel{overflow-y:auto;gap:6px}#rooms{min-height:64px}}
+@media(max-width:760px){
+#panel{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:14px 14px 0 0;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom,0px))}
+#panel h1{display:none}#views{grid-template-columns:repeat(3,1fr)}#views button{padding:0 4px;font-size:14px}#list,#rooms h2,#foldrow{display:none}#room{display:block;width:100%}#rooms{min-height:0;flex:none}
+#ver{grid-template-columns:1fr 1fr 1.25fr}#ver button{padding:0 6px;font-size:14px;line-height:1.15}#vt5{grid-column:auto}#sea{grid-column:span 2}#shows{grid-template-columns:repeat(4,1fr)}#shows button{padding:0 4px;font-size:13px}#cutbox{display:flex;gap:8px}#axis{width:46%}#cutrow{flex:1}#cutrow output{width:44px}
+#rail{right:8px;top:8px;width:84px}#giz{width:84px;height:84px}#zoom,#pad{display:none}.walking #pad{display:grid;grid-template-columns:repeat(3,28px)}.walking #pad button{width:28px}
+#cap,body:not(.bare) #cap{left:8px;right:100px;top:8px;bottom:auto;transform:none;max-width:none;padding:8px 11px;font-size:14px;flex-wrap:wrap;gap:8px}.lab,.size{font-size:12px;padding:4px 5px}#show{top:auto;bottom:12px}}
+@media(max-width:760px) and (max-height:740px){body:not(.bare) #hand,body:not(.bare) #full{display:none}}
+</style>
+<nav id="rail" aria-label="Move around">
+<svg id="giz" viewBox="-56 -56 112 112" role="img" aria-label="Turn the model: drag the ball, or click a side"></svg>
+<div class="stack"><button id="zin" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="zoom" type="range" min="0" max="100" value="40" aria-label="Zoom" title="Zoom"><button id="zout" title="Zoom out (-)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="hand" aria-pressed="false" title="Move instead of turn (hold Space)" aria-label="Move instead of turn"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button><button id="home" title="Show everything (0)" aria-label="Show everything"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button><button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div id="pad" aria-label="Step"><button data-k="q" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M5 9a8 8 0 1 1-1 6M5 4v5h5"/></svg></button><button data-k="w" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button data-k="e" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M19 9a8 8 0 1 0 1 6M19 4v5h-5"/></svg></button><button data-k="a" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button data-k="s" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button data-k="d" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</nav>
+<button id="show">Show panel</button>
+<div id="cap"><p id="msg"></p><button id="enter" hidden>Step inside</button></div>
+<script type="module" src="view.js"></script>
+</body></html>

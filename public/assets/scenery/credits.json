@@ -1,0 +1,242 @@
+{
+ "provider": "Poly Haven, https://polyhaven.com/license",
+ "note": "Baked to cards and tiles, colours adjusted. The names phulai, sheesham and olive say which local tree each stands for, not what was scanned.",
+ "items": [
+  {
+   "files": "phulai_*, far_*, trees.bin",
+   "asset": "jacaranda_tree",
+   "name": "Jacaranda Tree",
+   "source": "https://polyhaven.com/a/jacaranda_tree",
+   "authors": {
+    "Rob Tuytel": "guidance",
+    "Rico Cilliers": "All"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "sheesham_*, far_*, trees.bin",
+   "asset": "tree_small_02",
+   "name": "Tree Small 02",
+   "source": "https://polyhaven.com/a/tree_small_02",
+   "authors": {
+    "Rico Cilliers": "All"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "olive_*, far_*, trees.bin",
+   "asset": "island_tree_02",
+   "name": "Island Tree 02",
+   "source": "https://polyhaven.com/a/island_tree_02",
+   "authors": {
+    "Rob Tuytel": "scanning, processing",
+    "Rico Cilliers": "cleanup, processing"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "far_*",
+   "asset": "searsia_burchellii",
+   "name": "Searsia Burchellii",
+   "source": "https://polyhaven.com/a/searsia_burchellii",
+   "authors": {
+    "James Ray Cock": "modeling",
+    "Jenelle van Heerden": "photography"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "far_*",
+   "asset": "searsia_lucida",
+   "name": "Searsia Lucida",
+   "source": "https://polyhaven.com/a/searsia_lucida",
+   "authors": {
+    "James Ray Cock": "modeling",
+    "Jenelle van Heerden": "Photography"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "far_*",
+   "asset": "pine_sapling_medium",
+   "name": "Pine Sapling Medium",
+   "source": "https://polyhaven.com/a/pine_sapling_medium",
+   "authors": {
+    "Rob Tuytel": "photography",
+    "Rico Cilliers": "modeling"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "far_*",
+   "asset": "wild_rooibos_bush",
+   "name": "Wild Rooibos Bush",
+   "source": "https://polyhaven.com/a/wild_rooibos_bush",
+   "authors": {
+    "James Ray Cock": "modeling",
+    "Jenelle van Heerden": "photography"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "far_*",
+   "asset": "grass_medium_01",
+   "name": "Grass Medium 01",
+   "source": "https://polyhaven.com/a/grass_medium_01",
+   "authors": {
+    "Rob Tuytel": "Photography",
+    "Rico Cilliers": "Modeling"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "far_*",
+   "asset": "grass_bermuda_01",
+   "name": "Grass Bermuda 01",
+   "source": "https://polyhaven.com/a/grass_bermuda_01",
+   "authors": {
+    "Rico Cilliers": "All"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "grass_*",
+   "asset": "forrest_ground_01",
+   "name": "Forest Ground 01",
+   "source": "https://polyhaven.com/a/forrest_ground_01",
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "license": "CC0",
+   "size": "2k"
+  },
+  {
+   "files": "soil_*",
+   "asset": "gravelly_sand",
+   "name": "Gravelly Sand",
+   "source": "https://polyhaven.com/a/gravelly_sand",
+   "authors": {
+    "Dario Barresi": "All"
+   },
+   "license": "CC0",
+   "size": "2k"
+  },
+  {
+   "files": "dry_*",
+   "asset": "withered_grass",
+   "name": "Withered Grass",
+   "source": "https://polyhaven.com/a/withered_grass",
+   "authors": {
+    "Charlotte Baglioni": "All"
+   },
+   "license": "CC0",
+   "size": "2k"
+  },
+  {
+   "files": "asphalt_*",
+   "asset": "asphalt_04",
+   "name": "Asphalt 04",
+   "source": "https://polyhaven.com/a/asphalt_04",
+   "authors": {
+    "Jenelle van Heerden": "Processing",
+    "Sergej Majboroda": "Photography"
+   },
+   "license": "CC0",
+   "size": "2k"
+  },
+  {
+   "files": "tuff_*",
+   "asset": "concrete_pavers",
+   "name": "Concrete Pavers",
+   "source": "https://polyhaven.com/a/concrete_pavers",
+   "authors": {
+    "Amal Kumar": "All"
+   },
+   "license": "CC0",
+   "size": "2k"
+  },
+  {
+   "files": "tile_*",
+   "asset": "stone_tile_wall",
+   "name": "Stone Tile Wall",
+   "source": "https://polyhaven.com/a/stone_tile_wall",
+   "authors": {
+    "Charlotte Baglioni": "All"
+   },
+   "license": "CC0",
+   "size": "2k"
+  },
+  {
+   "files": "plant_anthurium.glb",
+   "asset": "anthurium_botany_01",
+   "name": "Anthurium Botany 01",
+   "source": "https://polyhaven.com/a/anthurium_botany_01",
+   "authors": {
+    "Rob Tuytel": "scanning",
+    "Rico Cilliers": "modeling"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "plant_calathea.glb",
+   "asset": "calathea_orbifolia_01",
+   "name": "Calathea Orbifolia 01",
+   "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+   "authors": {
+    "Rob Tuytel": "scanning",
+    "Rico Cilliers": "modeling"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "plant_fern.glb",
+   "asset": "fern_02",
+   "name": "Fern 02",
+   "source": "https://polyhaven.com/a/fern_02",
+   "authors": {
+    "Rob Tuytel": "scanning",
+    "Rico Cilliers": "modeling"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "plant_shrub.glb",
+   "asset": "shrub_04",
+   "name": "Shrub 04",
+   "source": "https://polyhaven.com/a/shrub_04",
+   "authors": {
+    "Rico Cilliers": "All"
+   },
+   "license": "CC0",
+   "size": "1k"
+  },
+  {
+   "files": "../sky_day.webp",
+   "asset": "kloofendal_38d_partly_cloudy_puresky",
+   "source": "https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky",
+   "license": "CC0",
+   "size": "8k",
+   "md5": "0eb99ea80a3006a307f6ed8889e11d5a",
+   "change": "turned to the sun of the house, graded, cut at 11 degrees below the horizon"
+  },
+  {
+   "files": "../sky_dusk.webp",
+   "asset": "qwantani_dusk_2_puresky",
+   "source": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+   "license": "CC0",
+   "change": "source file was already in the project"
+  }
+ ]
+}
